@@ -2,7 +2,7 @@ import {chromium} from 'playwright';
 
 const title=s=>s.replaceAll('-',' ').toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase());
 export async function fetchAzazie(){
-  const browser=await chromium.launch({channel:'chrome'});
+  const browser=await chromium.launch({channel:'chrome',headless:false});
   try{
     const page=await browser.newPage({locale:'en-US'});
     page.setDefaultTimeout(25000);

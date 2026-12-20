@@ -22,5 +22,5 @@ jobs:
         with:
           node-version: '24'
       - run: npm ci --ignore-scripts && npm test
-      - name: Compare Chrome modes on the same runner
-        run: xvfb-run -a node compare.mjs
+      - name: Verify headed swatch import
+        run: xvfb-run -a node verify.mjs
