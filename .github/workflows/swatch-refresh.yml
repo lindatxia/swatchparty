@@ -33,7 +33,7 @@ jobs:
             test -s result/catalog.json
           fi
       - id: refresh
-        run: node refresh.mjs
+        run: xvfb-run -a node refresh.mjs
       - uses: actions/upload-artifact@v4
         if: always() && steps.refresh.outcome != 'skipped'
         with:
