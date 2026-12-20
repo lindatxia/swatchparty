@@ -22,22 +22,5 @@ jobs:
         with:
           node-version: '24'
       - run: npm ci --ignore-scripts && npm test
-      - name: Restore the latest catalog from this workflow on main
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=swatch-catalog&per_page=100" --jq '[.artifacts[] | select(.expired == false and .workflow_run.head_branch == "main" and .workflow_run.head_repository_id == .workflow_run.repository_id)] | sort_by(.id) | last | .workflow_run.id // empty')
-          if [ -n "$id" ]; then
-            test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" --jq .path)" = ".github/workflows/swatch-refresh.yml"
-            gh run download "$id" --repo "$GITHUB_REPOSITORY" --name swatch-catalog --dir result
-            test -s result/catalog.json
-          fi
-      - id: refresh
-        run: node refresh.mjs
-      - uses: actions/upload-artifact@v4
-        if: always() && steps.refresh.outcome != 'skipped'
-        with:
-          name: swatch-catalog
-          path: .github/swatches/result/catalog.json
-          if-no-files-found: error
-          retention-days: 90
+      - name: Compare Chrome modes on the same runner
+        run: xvfb-run -a node compare.mjs
