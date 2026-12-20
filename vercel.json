@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
+  "ignoreCommand": "git log -1 --format=%s | grep -qx 'Schedule public swatch catalog refresh'",
   "buildCommand": "npm run build",
   "outputDirectory": "public",
   "functions": {
