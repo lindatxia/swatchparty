@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: '17 14 * * 1'
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Check publishing readiness without writing
+        type: boolean
+        default: true
 permissions:
   contents: read
   actions: read
@@ -32,12 +37,36 @@ jobs:
             gh run download "$id" --repo "$GITHUB_REPOSITORY" --name swatch-catalog --dir result
             test -s result/catalog.json
           fi
+      - run: rm -f result/fresh.json
       - id: refresh
         run: xvfb-run -a node refresh.mjs
       - uses: actions/upload-artifact@v4
         if: always() && steps.refresh.outcome != 'skipped'
         with:
           name: swatch-catalog
-          path: .github/swatches/result/catalog.json
+          path: .github/swatches/result/
           if-no-files-found: error
           retention-days: 90
+  publish:
+    needs: refresh
+    if: always() && !cancelled() && github.ref == 'refs/heads/main' && github.repository == 'lindatxia/swatchparty'
+    environment: swatch-publisher
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/swatches
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          name: swatch-catalog
+          path: result
+      - name: Check V1 readiness and publish fresh observations
+        env:
+          SWATCH_PUBLISH_TOKEN: ${{ secrets.SWATCH_PUBLISH_TOKEN }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: node .github/swatches/publish.mjs
